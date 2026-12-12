@@ -203,7 +203,7 @@
 | reports（誤り報告） | report_id、question_id、version_id、attempt_id、reason、detail、owner、created_at、status（`received` 未対応・`resolved` 対応済み・`dismissed` 対応しない） |
 | settings（設定値） | key、value、updated_at（合格点、判定の最低件数・間隔など） |
 | sync_log（取り込み記録） | run_at、kind（setup／migration／daily）、read_rows、added、updated、unresolved（正解を特定できなかった行の数）、message |
-| question_pairs（2問ずつの決め方の記録） | pair_key（`Q-0001|Q-0002`）、question_a、question_b、decision（`block` 一緒に出さない／`allow` 一緒に出してよい／`clear` 取り消し）、source（`quiz-manager`・`import`・`migrated_group`・`migrated_review` など）、by（担当者名）、at、note。追記だけで、同じ組は後の行が優先する（`docs/decisions.md` 7章 04） |
+| question_pairs（2問ずつの決め方の記録） | pair_key（`Q-0001|Q-0002`）、question_a、question_b、decision（`block` 一緒に出さない／`allow` 一緒に出してよい／`clear` 取り消し／`review` 未確認。出題では一緒に出してよいと同じで、あとで決めると消える）、source（`quiz-manager`・`import`・`migrated_group`・`migrated_review`・`migrated_unreviewed` など）、by（担当者名）、at、note。追記だけで、同じ組は後の行が優先する（`docs/decisions.md` 7章 04） |
 | similar_dismissed（1.8.0 の「違う」） | pair_key、question_a、question_b、dismissed_by、dismissed_at。1.9.0 からは書かず、「一緒に出してよい」として読む（question_pairs の行が後なら、そちらが優先） |
 | import_issues（確認が必要な行） | run_at、source_row（元スプシの行番号）、source_no（番号）、kind（correct_unresolved・conjunction_removed・unknown_field・duplicate_no・invalid_date・relative_date_rewritten（「今日・本日・今年」などを日付に書き換えた）・time_sensitive_set（時事問題にした）・similar_pair_blocked（似た問題を一緒に出さない組にした）・answer_in_other_question（新しい問題の答えがほかの問題の文に出ている、またはその逆。同じ回には出さない。6問以上にあるときは1行にまとめる）・unknown_prior（「難易度（自動）」が読めない）など）、detail |
 | api_log（GAS のエラー・混雑） | at、action（操作の名前）、code（`INTERNAL`／`BUSY`）、message（300文字まで）。利用者・ゲストの識別子やトークンは書かない。最初の記録のときに GAS が作り、90日より古い行は毎朝消す |
