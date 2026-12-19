@@ -37,6 +37,7 @@
 | `SHORTAGE` | 条件に合う問題が足りない |
 | `DEADLINE_PASSED` | 期限を過ぎている（回答の保存はできない。終了処理は受け付ける） |
 | `BUSY` | 混み合っている。少し待って再送する |
+| `LIMIT` | 投稿の上限（1人1日・全体で1日）を超えた。再送しない |
 | `INTERNAL` | その他のエラー |
 
 ### 守ること
@@ -55,9 +56,11 @@
   "text": "…", "choices": [{ "id": "A", "text": "…" }, { "id": "B", "text": "…" }, { "id": "C", "text": "…" }],
   "difficulty": "advanced",
   "displayAccuracy": 0.667,
-  "timeSensitive": false
+  "timeSensitive": false,
+  "community": false
 }
 ```
+- `community`：公募で採用した問題（ID が `C-0001` 形式）。画面に「公募」と小さく出す。
 - `timeSensitive`：時事問題。`true` なら画面に「（`postedOn` の日付）の出題時点の内容です」と出す。回の問題（`attempts.get` など）にも `postedOn` と一緒に入る。
 - `difficulty`：`beginner`／`intermediate`／`advanced`／`expert`／`unknown`（SNS 正答率なし・基本回答10件未満）。
 - `displayAccuracy`：参加者に見せる正答率（1つだけ）。`null` は未集計。
@@ -147,6 +150,16 @@
 - 返す：`{ "reportId": "…" }`
 - ゲストも送れる。同じ `requestId` の再送は一度だけ記録する。報告だけで問題を停止しない。
 
+## 5.5 問題の公募
+
+### `submissions.create`
+- 送る：`text`（300文字まで）、`choices`（3つ。1つ80文字まで。全角・半角や空白だけ違うものは同じとみなし、3つとも違うこと）、`correct`（`A`〜`C`）、`explanation`（1500文字まで）、`references`（http(s) の URL を1〜3つ。1つ500文字まで）、`fieldId`、`difficulty`（想定の難易度。任意、空なら未指定）、`website`（隠し欄。人は空で送る）、`requestId`（再送の重複防止）
+- 返す：`{ "submissionId": "…" }`
+- ゲストも送れる。同じ `requestId` の再送は一度だけ記録する。`website` に値があるものは、受け付けたことにして記録しない。
+- 1人1日 settings の `submission_daily_limit`（初期5）件、全体で1日 `submission_daily_total`（初期50）件まで。超えたら `LIMIT`。日付は日本時間で区切る。
+- 投稿した人（owner）は運営の記録にだけ残す。審査の結果は投稿した人に知らせない（サイトに投稿の一覧はない）。
+- 入力の上限はサイトの `lib/submission.ts` と同じ値にする。
+
 ## 6. ログイン（Discord）
 
 ### 流れ
@@ -207,6 +220,8 @@ Quiz Manager の管理画面「過去問サイト」から、Quiz Manager の GA
 | `admin.cache.clear` | 問題一覧の一時保存を消す |
 | `admin.pairs.set` | 2問（`questionA`・`questionB`）について決める。`decision`：`block`（一緒に出さない）／`allow`（一緒に出してよい。自動の組でも外れる）／`clear`（決めたことを消し、自動の判定に戻す）。question_pairs タブに担当者名と日時を残す（変わらなければ残さない）。問題一覧の一時保存を消し、出題にすぐ効かせる。版は増やさない |
 | `admin.similar.candidates` | 似た問題の候補（`limit`：最大300、初期100）。先頭は未確認の組（`review: true`、`reviewNote` に理由）。`only`：`review`（未確認だけ）／`similar`（近い組だけ）。`reviewTotal`・`similarTotal` にそれぞれの数。近い組は、問題文と正解の文字の2つ組を、珍しい組ほど重く数えて比べ（TF-IDF のコサイン）、settings の `similar_candidate_min`（初期 0.25）以上を近い順に返す。運営が決めた組と、自動で一緒に出さない組は除く。計算は6時間一時保存する |
+| `admin.submissions.list` | 公募の投稿（新しい順、最大200件）。`status`：`received`（未審査。初期）／`accepted`／`rejected`／`all`。投稿した人は返さない。未審査の投稿には、似た既存の問題（`similar`：問題ID・問題文・正解の文字・状態・近さ。上位3件。似た問題の候補と同じ物差し）をつける。`counts` に状態ごとの数 |
+| `admin.submissions.decide` | 審査する。`decision`：`reject`（不採用）／`accept`（採用）。`note` は運営のメモ。採用は、運営が直した内容（`text`・`choices`・`correct`・`explanation`・`references`・`fieldId`・`difficultyPrior`（必須）・`timeSensitive`）で `C-0001` 形式の新しい問題を作り、その日から公開する（版1・統計1。出題日は採用した日、媒体は空）。審査済みなら `CONFLICT`。返す：`{ submissionId, status, questionId }` |
 | `admin.similar.merge` ／ `admin.similar.dismiss` | 1.8.0 の Quiz Manager 用。それぞれ `admin.pairs.set` の `block` ／ `allow` として受ける |
 
 ## 7. 公開のしかた（GAS）

@@ -65,7 +65,7 @@
 ### questions（問題）
 | 列 | 内容 |
 |---|---|
-| question_id | `Q-0001` 形式。変更しない |
+| question_id | `Q-0001` 形式（公募で採用した問題は `C-0001` 形式。元スプシの番号と重ならないよう分ける）。変更しない |
 | source_no | 元スプシの番号 |
 | source_admin_id | 元スプシの管理ID（あれば） |
 | posted_on | 出題日（日本時間の日付） |
@@ -201,6 +201,7 @@
 |---|---|
 | notices（お知らせ） | notice_id、kind（訂正／お知らせ）、title、summary、body、question_id、before、after、published_at、ends_at |
 | reports（誤り報告） | report_id、question_id、version_id、attempt_id、reason、detail、owner、created_at、status（`received` 未対応・`resolved` 対応済み・`dismissed` 対応しない） |
+| submissions（問題の公募） | submission_id、created_at、owner（`user:…`／`guest:…`。運営の記録にだけ残す）、text、choice_a〜choice_c、correct、explanation、references（URL の JSON）、field、difficulty（投稿した人の想定。空可）、status（`received` 未審査・`accepted` 採用・`rejected` 不採用）、note（運営のメモ）、decided_by、decided_at、question_id（採用で作った問題）。最初の投稿のときに GAS が作る |
 | settings（設定値） | key、value、updated_at（合格点、判定の最低件数・間隔など） |
 | sync_log（取り込み記録） | run_at、kind（setup／migration／daily）、read_rows、added、updated、unresolved（正解を特定できなかった行の数）、message |
 | question_pairs（2問ずつの決め方の記録） | pair_key（`Q-0001|Q-0002`）、question_a、question_b、decision（`block` 一緒に出さない／`allow` 一緒に出してよい／`clear` 取り消し／`review` 未確認。出題では一緒に出してよいと同じで、あとで決めると消える）、source（`quiz-manager`・`import`・`migrated_group`・`migrated_review`・`migrated_unreviewed` など）、by（担当者名）、at、note。追記だけで、同じ組は後の行が優先する（`docs/decisions.md` 7章 04） |

@@ -140,6 +140,9 @@ function startErrorCode(message: string): ApiErrorCode {
 }
 
 const reportRequests = new Set<string>()
+/** 投稿（公募）の受付。ページを読み込み直すと消える（モックでは審査しない） */
+const submissionRequests = new Set<string>()
+const submissionsToday = new Map<string, number>()
 const singleEvents = new Set<string>()
 
 /* ---------- 処理 ---------- */
@@ -285,6 +288,20 @@ const handlers: Record<string, (p: P) => unknown> = {
       actions.addReport({ questionId: String(p.questionId), versionId: String(p.versionId), reason: p.reason as ReportReason, detail: String(p.detail ?? '') })
     }
     return { reportId: requestId }
+  },
+
+  'submissions.create': (p) => {
+    const requestId = String(p.requestId)
+    if (getState().demo.reportFailure) throw new MockError('INTERNAL', '送信できませんでした。')
+    if (submissionRequests.has(requestId)) return { submissionId: requestId }
+    // 隠し欄に値があるもの（機械的な送信）は、受け付けたふりをして記録しない
+    if (String(p.website ?? '')) return { submissionId: requestId }
+    const key = `${new Date().toISOString().slice(0, 10)}:${getState().sessionUserId ?? 'guest'}`
+    const n = submissionsToday.get(key) ?? 0
+    if (n >= mockConfig.submissions.perOwnerPerDay) throw new MockError('LIMIT', `投稿は1日${mockConfig.submissions.perOwnerPerDay}件までです。明日またお送りください。`)
+    submissionsToday.set(key, n + 1)
+    submissionRequests.add(requestId)
+    return { submissionId: requestId }
   },
 
   'auth.demoLogin': () => {

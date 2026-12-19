@@ -30,6 +30,7 @@ export type ApiErrorCode =
   | 'SHORTAGE'
   | 'DEADLINE_PASSED'
   | 'BUSY'
+  | 'LIMIT'
   | 'INTERNAL'
 
 export class ApiError extends Error {
@@ -56,6 +57,8 @@ export interface PublicQuestion {
   postedOn?: string
   /** 時事問題（出題日の時点の内容） */
   timeSensitive?: boolean
+  /** 公募で採用した問題 */
+  community?: boolean
 }
 
 /** 正解・解説（回の終了後・単問の回答後にだけ返す） */
@@ -150,6 +153,21 @@ export type StartAttemptParams =
   | { mode: 'practice'; settings: PracticeSettings }
   | { mode: 'test'; testKind: TestKind }
   | { mode: 'review'; sourceAttemptId?: string | null; questionIds?: string[] }
+
+/** 問題の投稿（公募）。正解は選択肢の位置（A〜C） */
+export interface SubmissionParams {
+  text: string
+  choices: [string, string, string]
+  correct: 'A' | 'B' | 'C'
+  explanation: string
+  references: string[]
+  fieldId: string
+  /** 想定難易度（任意。空なら未指定） */
+  difficulty: string
+  /** 機械的な送信を見分ける隠し欄（人は空のまま送る） */
+  website: string
+  requestId: string
+}
 
 export interface ReportParams {
   questionId: string
