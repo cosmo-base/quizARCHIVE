@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { LinkButton } from '@/components/link-button'
 import { useState } from 'react'
-import { ArrowRight, BookOpen, ClipboardCheck, Clock, PencilLine, PlayCircle } from 'lucide-react'
+import { ArrowRight, BookOpen, ClipboardCheck, Clock, Lightbulb, PencilLine, PlayCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { UserLevelBadge } from '@/components/quiz/badges'
 import { LoginDialog } from '@/components/quiz/login-dialog'
@@ -190,6 +190,19 @@ export function HomeView() {
           )}
         </>
       )}
+
+      <SurfaceCard aria-labelledby="submit-heading" className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-1">
+          <h2 id="submit-heading" className="text-lg font-bold">
+            問題を募集しています
+          </h2>
+          <p className="text-muted-foreground text-pretty">宇宙クイズの問題を作ってみませんか。運営が確認し、採用した問題を過去問に加えます。</p>
+        </div>
+        <LinkButton href="/submit" variant="outline" className="h-11 shrink-0 px-5">
+          <Lightbulb aria-hidden="true" />
+          問題を投稿する
+        </LinkButton>
+      </SurfaceCard>
       <LoginDialog open={loginOpen} onOpenChange={setLoginOpen} />
     </PageContainer>
   )

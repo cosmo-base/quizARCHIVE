@@ -13,6 +13,9 @@ export function SiteFooter() {
           <p>Cosmo Base のコンテンツ「毎日宇宙クイズ」の過去問サイトです。（運営：FSIF）</p>
         </div>
         <div className="flex items-center gap-4">
+          <Link href="/submit" className="underline-offset-4 hover:text-foreground hover:underline">
+            問題を投稿
+          </Link>
           <Link href="/progress#rules" className="underline-offset-4 hover:text-foreground hover:underline">
             認定ルール
           </Link>

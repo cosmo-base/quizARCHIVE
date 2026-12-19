@@ -139,7 +139,7 @@ export function QuestionDetailView({ id }: { id: string }) {
       {backButton}
       <article className="flex flex-col gap-6 rounded-2xl border bg-card p-5 shadow-xs md:p-8">
         <header className="flex flex-col gap-4">
-          <QuestionMeta questionId={q.id} fieldId={q.fieldId} difficulty={q.difficulty} accuracy={q.displayAccuracy} />
+          <QuestionMeta questionId={q.id} fieldId={q.fieldId} difficulty={q.difficulty} accuracy={q.displayAccuracy} community={q.community} />
           <h1 className="text-lg leading-relaxed font-bold text-pretty md:text-xl">{q.text}</h1>
           <TimeSensitiveNote postedOn={q.postedOn} timeSensitive={q.timeSensitive} />
         </header>

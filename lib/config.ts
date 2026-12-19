@@ -36,6 +36,10 @@ export const mockConfig = {
       advanced: 0.1,
     },
   },
+  submissions: {
+    /** 問題の投稿（公募）の1人1日あたりの上限（モック用。本番は GAS の settings の submission_daily_limit） */
+    perOwnerPerDay: 5,
+  },
   setAvoidance: {
     /** 同一利用者の直近 N 回と同じセットを避ける */
     recentSets: 5,

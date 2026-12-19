@@ -12,6 +12,7 @@ import {
   type PublicQuestion,
   type QuestionDetail,
   type ReportParams,
+  type SubmissionParams,
   type SessionInfo,
   type SingleAnswerResult,
   type SolvedRow,
@@ -113,6 +114,7 @@ export const api = {
   historyQuestions: () => call<{ rows: SolvedRow[] }>('history.questions'),
 
   reportsCreate: (p: ReportParams) => call<{ reportId: string }>('reports.create', { ...p }),
+  submissionsCreate: (p: SubmissionParams) => call<{ submissionId: string }>('submissions.create', { ...p }),
 
   /** Discord から受け取った code でログインする */
   authDiscord: (p: { code: string; redirectUri: string }) => call<SessionInfo>('auth.discord', p),
