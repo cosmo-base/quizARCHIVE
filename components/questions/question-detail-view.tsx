@@ -34,6 +34,8 @@ export function QuestionDetailView({ id }: { id: string }) {
   const [selfCheck, setSelfCheck] = useState<string | null>(null)
   /** 解き直し中の選択（null＝解き直していない）と、その結果 */
   const [retry, setRetry] = useState<{ choiceId: string | null; result: boolean | null } | null>(null)
+  /** 選択肢の並びの種。開くたびに並びが変わり、開いている間（解き直しも）は同じ並び */
+  const [orderSeed] = useState(() => Math.random().toString(36).slice(2))
 
   const back = () => {
     if (window.history.length > 1) router.back()
@@ -144,6 +146,7 @@ export function QuestionDetailView({ id }: { id: string }) {
 
         <ChoiceList
           name={`single-${q.id}`}
+          orderKey={`${orderSeed}:${q.id}`}
           legend="選択肢"
           choices={q.choices}
           value={choiceValue}

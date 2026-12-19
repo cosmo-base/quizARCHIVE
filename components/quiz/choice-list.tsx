@@ -1,14 +1,17 @@
 'use client'
 
+import { useMemo } from 'react'
 import { Check, X } from 'lucide-react'
 import type { Choice } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { orderChoices } from '@/lib/choice-order'
 
 const marks = ['A', 'B', 'C', 'D', 'E', 'F']
 
 /**
  * 選択肢。reveal を渡したときだけ正誤を表示する。
  * 回答中は正解情報を渡さないこと。
+ * orderKey を渡すと、その key で決まる順に並べ替えて出す（lib/choice-order.ts）。記号は並んだ順に A・B・C。
  */
 export function ChoiceList({
   name,
@@ -18,6 +21,7 @@ export function ChoiceList({
   disabled,
   reveal,
   legend,
+  orderKey,
 }: {
   name: string
   choices: Choice[]
@@ -26,11 +30,14 @@ export function ChoiceList({
   disabled?: boolean
   reveal?: { correctChoiceId: string }
   legend: string
+  /** 並べ替えの種。同じ回なら同じ値を渡す（回答中と結果で同じ並びにするため） */
+  orderKey?: string
 }) {
+  const shown = useMemo(() => (orderKey ? orderChoices(choices, orderKey) : choices), [choices, orderKey])
   return (
     <fieldset className="flex flex-col gap-3" disabled={disabled}>
       <legend className="sr-only">{legend}</legend>
-      {choices.map((c, i) => {
+      {shown.map((c, i) => {
         const id = `${name}-${c.id}`
         const selected = value === c.id
         const isCorrect = reveal && c.id === reveal.correctChoiceId
